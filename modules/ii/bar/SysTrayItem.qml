@@ -75,8 +75,9 @@ MouseArea {
     AdaptiveIcon {
         id: trayIcon
         anchors.centerIn: parent
-        // The bar is 44px tall and the tray row is 20px; the plate fills it.
-        iconSize: Math.min(root.width, root.height)
+        // Match the workspace logos in the bar: 18px on a 20px hit target, so
+        // the two rows of app icons read as one system.
+        iconSize: 18
         source: root.item.icon
         monochrome: Config.options.tray.monochromeIcons
     }

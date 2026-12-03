@@ -49,9 +49,12 @@ Item {
 
     /// A monochrome logo needs a plate behind it to stay readable; a coloured
     /// one would fight a coloured plate, so it gets the quiet neutral surface.
-    property color containerColor: root.monochrome
-        ? Appearance.colors.colSecondaryContainer
-        : Appearance.colors.colSurfaceContainerLow
+    ///
+    /// Both plates come from the raw material palette rather than the
+    /// softened theme tokens: on an OLED background the shell dims its
+    /// containers to near-black, which turns the plate into a hole and leaves
+    /// the logo looking like it has no container at all.
+    property color containerColor: Appearance.m3colors.m3surfaceContainerHigh
     property color logoColor: Appearance.colors.colOnSecondaryContainer
 
     /// How much of the logo's own colour is thrown away in monochrome mode.
