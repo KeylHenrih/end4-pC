@@ -30,16 +30,21 @@ Singleton {
 
     function iconPath(name, fallback) {
         void root.iconRevision
-        const usesStartupTheme = root.startupIconTheme === "" || root.iconTheme === root.startupIconTheme
-        if (usesStartupTheme || !name || name.startsWith("/") || name.startsWith("file:")) {
+        if (!name || name.startsWith("/") || name.startsWith("file:")) {
             return root.defaultIconPath(name, fallback)
         }
+
+        // QIcon's native theme lookup can miss icons from the selected KDE icon
+        // theme even when their files are installed. Resolve names through our
+        // theme index first, then fall back to the platform lookup while the
+        // asynchronous resolver is running.
         const themeIcons = root.resolvedIcons[root.iconTheme]
         if (themeIcons && name in themeIcons) {
             const found = themeIcons[name]
             if (found !== "") return "file://" + found
             return fallback === true ? "" : root.defaultIconPath(name, fallback)
         }
+
         root.queueIcon(name)
         return root.defaultIconPath(name, fallback)
     }
