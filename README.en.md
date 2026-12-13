@@ -42,7 +42,7 @@ Maintained by **KeylHenrih**
 
 This is not a plain mirror of upstream. The fork is in sync with
 `pctrade/end4-pC` (omni-search, the dock work, the media player are all pulled
-in), and on top of that sit its own changes: 28 code files, +520/−206 lines,
+in), and on top of that sit its own changes: 32 code files, +591/−256 lines,
 plus the rewritten READMEs. They add no new panels or widgets: the fork is about
 making the shell Russian, responsive, and tidy in the details.
 
@@ -93,7 +93,8 @@ survives fork updates.
   and corner radius live under `appearance.adaptiveIcons`, the colours come
   from the matugen palette so the plate follows the wallpaper, and monochrome
   stays on the switches the shell already had
-  (`tray.monochromeIcons`, `bar.workspaces.monochromeIcons`).
+  (`tray.monochromeIcons`, `bar.workspaces.monochromeIcons`). Tray icons and
+  the app icons on workspaces now share one size — 18 px.
 - **The overview unfolds from the centre.** `transformOrigin: Item.Top` became
   `Item.Center`: workspaces surface from the middle of the screen rather than
   dropping down from the bar.
@@ -155,7 +156,11 @@ survives fork updates.
   radius, separators reduced to a `transparentize(m3outline, 0.7)` hairline with
   insets, 15 px text instead of 13, 16 px icons instead of 20, disabled entries
   dimmed to 0.38, and an opening that grows out of the bar edge over 500 ms the
-  way `StyledPopup` and the dock menu do.
+  way `StyledPopup` and the dock menu do. The window is now as wide as the
+  bar's right split-hug pill: it puts its left corner at the pill's left edge
+  and centres on the pill rather than on the click, so long entries like
+  "Enable ghost mode" fit whole. On a vertical bar and in the overflow grid the
+  menu keeps its old icon anchoring.
 - **App icons in the overview no longer cover the previews.** For a window
   maximised to the full screen the icon size was computed from the whole window,
   and with `centerIcons` it grew to a third of the screen dead centre — over the
@@ -170,6 +175,11 @@ survives fork updates.
   options (browser history, direct URLs, files, AI, Spotify) with no UI at all —
   turning browser-history search off meant editing `config.json` by hand. They
   now live under Settings → Services → Search → Omni-search.
+- **Launcher icons come from the selected theme.** The launcher trusted Qt's
+  platform icon lookup, which under the `WhiteSur-dark` theme missed files that
+  are installed, so half the results showed `image-missing`. Icon names now
+  resolve through the active theme's index first (`scripts/icon-resolve.py`),
+  with the platform lookup kept as a fallback while the async resolver runs.
 
 ### Files this fork touches
 
@@ -180,6 +190,9 @@ modules/common/widgets/AdaptiveIcon.qml            plate behind app logos
 modules/common/widgets/DockAppIcon.qml             dock icons
 modules/ii/overview/Overview.qml                   unfold from the centre
 modules/ii/bar/ActiveWindow.qml                    active-window logo
+modules/ii/bar/BarContent.qml                      right pill as the menu anchor
+modules/ii/bar/SysTray.qml                         tray side for the menu
+modules/ii/bar/Workspaces.qml                      workspace app icons
 modules/ii/bar/SysTrayItem.qml                     tray icon
 modules/ii/background/widgets/clock/DailyClock.qml
 modules/ii/background/widgets/media/MediaWidget.qml
@@ -199,6 +212,7 @@ modules/ii/overview/OverviewWindow.qml             window icon size
 modules/ii/overview/SearchItem.qml                 overview result icons
 modules/ii/settings/pages/ServicesConfig.qml       omni-search switches
 services/HyprlandXkb.qml                           valid OSK layout name
+services/SystemAppearance.qml                      icons from the active theme
 services/Weather.qml                               weather and locale
 shell.qml                                          deferred startup
 ```
