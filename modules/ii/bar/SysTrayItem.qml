@@ -13,6 +13,24 @@ MouseArea {
     id: root
     required property SystemTrayItem item
     property bool targetMenuOpen: false
+    // Bar tray icons open their menu centered on the right bar pill instead of
+    // a narrow card under the glyph. Everything else keeps anchoring to the
+    // icon; the band is only meaningful for horizontal bars.
+    property bool menuRightAligned: false
+
+    // The right split-hug pill (tray, system icons, battery) pulled from
+    // BarContent through the item tree, so menu geometry follows the widgets
+    // actually in that part of the bar.
+    readonly property Item barRightBand: {
+        let p = root.parent
+        while (p) {
+            if (p.barRightBand !== undefined) return p.barRightBand
+            p = p.parent
+        }
+        return null
+    }
+    readonly property bool useMenuBand: root.menuRightAligned && !Config.options.bar.vertical && root.barRightBand !== null
+    readonly property real menuBandWidth: root.useMenuBand ? root.barRightBand.width : 0
 
     signal menuOpened(qsWindow: var)
     signal menuClosed()
@@ -54,15 +72,22 @@ MouseArea {
             Component.onCompleted: this.open();
             trayItemMenuHandle: root.item.menu
             trayItemId: root.item.id
+            menuBandWidth: root.menuBandWidth
             anchor {
                 window: root.QsWindow.window
-                item: root
-                gravity: Config.options.bar.vertical
-                    ? (Config.options.bar.bottom ? Edges.Left : Edges.Right)
-                    : (Config.options.bar.bottom ? Edges.Top : Edges.Bottom)
-                edges: Config.options.bar.vertical
-                    ? (Config.options.bar.bottom ? Edges.Left : Edges.Right)
-                    : (Config.options.bar.bottom ? Edges.Top : Edges.Bottom)
+                // The right pill centers the menu under itself; other cases
+                // keep anchoring to the icon that was right-clicked.
+                item: root.useMenuBand ? root.barRightBand : root
+                edges: root.useMenuBand
+                    ? (Config.options.bar.bottom ? Edges.Top : Edges.Bottom)
+                    : Config.options.bar.vertical
+                        ? (Config.options.bar.bottom ? Edges.Left : Edges.Right)
+                        : (Config.options.bar.bottom ? Edges.Top : Edges.Bottom)
+                gravity: root.useMenuBand
+                    ? (Config.options.bar.bottom ? Edges.Top : Edges.Bottom)
+                    : Config.options.bar.vertical
+                        ? (Config.options.bar.bottom ? Edges.Left : Edges.Right)
+                        : (Config.options.bar.bottom ? Edges.Top : Edges.Bottom)
             }
             onMenuOpened: (window) => root.menuOpened(window);
             onMenuClosed: {

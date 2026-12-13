@@ -44,6 +44,10 @@ Item {
     readonly property var effectiveLeftLayout:   filterLayout(Config.options.bar.layouts.leftLayout)
     readonly property var effectiveMiddleLayout: filterLayout(Config.options.bar.layouts.middleLayout)
     readonly property var effectiveRightLayout:  filterLayout(Config.options.bar.layouts.rightLayout)
+    // The right split-hug pill (tray, system icons, battery). Bar tray menus
+    // use it as their geometry reference so they line up with the pill instead
+    // of a hardcoded width.
+    readonly property Item barRightBand: rightMaterialPill.visible ? rightMaterialPill : rightSection
 
     function getWidgetUrl(name) {
         if (!name) return "";
@@ -529,6 +533,7 @@ Item {
 
         // Right
         Item {
+            id: rightSection
             anchors.right: parent.right
             anchors.rightMargin: root.hasTabs ? 0 : (root.useTabWrapper ? (Config.options.hyprland.general.gapsOut || 5) : (Config.options.bar.cornerStyle === 1 ? 4 : Config.options.bar.cornerStyle === 5 ? 4 : 8))
             anchors.top: parent.top

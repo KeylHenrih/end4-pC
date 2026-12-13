@@ -14,12 +14,19 @@ PopupWindow {
     required property QsMenuHandle trayItemMenuHandle
     property string trayItemId: ""
     property real popupBackgroundMargin: 0
+    // Width of the right bar pill when the menu is bound to it. Zero means the
+    // menu sizes to its entries instead.
+    property real menuBandWidth: 0
 
     signal menuClosed
     signal menuOpened(qsWindow: var) // Correct type is QsWindow, but QML does not like that
 
     color: "transparent"
     property real padding: Appearance.sizes.elevationMargin
+    // Fallback width for menus that aren't bound to the right bar pill: keep
+    // them at the battery popup's card width (two 160px cards with a 6px gap
+    // plus the 8px card padding) instead of a narrow context-menu strip.
+    readonly property real minimumContentWidth: 326
     // Held back until the menu has entries (see open()); the timer is a
     // safety net so a tray item that never answers still shows its menu.
     property bool waitingForMenu: false
@@ -47,12 +54,18 @@ PopupWindow {
             + popupBackground.padding * 2 + root.padding * 2;
     }
     implicitWidth: {
+        // Bound to the right pill: the window matches the pill, and the card
+        // fills it inside the shadow margin, so the menu lines up with the
+        // pill's left and right corners.
+        if (root.menuBandWidth > 0)
+            return root.menuBandWidth;
         let result = 0;
         for (let child of stackView.children) {
             result = Math.max(child.implicitWidth, result);
         }
-        return Math.max(result, root.entryCount > 0 ? stackView.currentItem.implicitWidth : 0)
-            + popupBackground.padding * 2 + root.padding * 2;
+        const content = Math.max(result, root.entryCount > 0 ? stackView.currentItem.implicitWidth : 0)
+        const minimum = Config.options.bar.vertical ? 0 : root.minimumContentWidth
+        return Math.max(content, minimum) + popupBackground.padding * 2 + root.padding * 2;
     }
 
     // How many entries the submenu currently on top has. The menu itself
@@ -241,6 +254,7 @@ PopupWindow {
                 horizontalPadding: 12
                 implicitWidth: contentItem.implicitWidth + horizontalPadding * 2
                 implicitHeight: 36
+                Layout.fillWidth: true
 
                 downAction: () => stackView.pop()
 
